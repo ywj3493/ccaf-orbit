@@ -21,14 +21,14 @@ def build():
     data = json.loads(read("library.json"))
     bank = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     png = base64.b64encode((SRC / "sky.png").read_bytes()).decode("ascii")
-    css = "\n".join(read(name) for name in ("style.css", "mobile.css", "reader.css"))
+    css = "\n".join(read(name) for name in ("style.css", "mobile.css", "reader.css", "loop.css"))
     if css.count("url(sky.png)") != 1 or "</style" in css.lower():
         raise ValueError("Expected one sky.png reference and inline-safe styles.")
 
     parts = {
         "art": read("art.js"),
         "library": "const DATA=" + bank + ";",
-        "game": read("game.js"),
+        "game": read("loop.js") + "\n" + read("game.js"),
     }
     for name, script in parts.items():
         if "</script" in script.lower():

@@ -7,6 +7,8 @@ const pad=n=>String(n).padStart(2,'0'), arr=n=>Array.from({length:n},(_,i)=>i), 
 const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[j],b[i]]=[b[i],b[j]]}return b};
 function mix(n){let a=arr(n),b=shuffle(a);if(n>1&&String(a)==String(b))b.push(b.shift());return b}
 const paths={
+loop:'M5 4h14v6H5z M5 14h14v6H5z M12 10v4 M19 17h3V7h-3',
+pause:'M8 5v14M16 5v14',
 map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15',
 book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
 train:'M7 7h10q3 0 4 5l1 5q0 4-3 3l-4-4H9l-4 4q-3 1-3-3l1-5q1-5 4-5z M6 12h4 M8 10v4 M15 13h.1M18 11h.1 M12 7V4h3',
@@ -108,7 +110,7 @@ function previewImport(){
 }
 function importSave(){
  if(!pendingImport)return;
- S=pendingImport;pendingImport=null;store();closePanel();map();note(storageOK?'기록을 불러왔어요.':'기록을 불러왔어요. 종료 전에 저장 코드를 복사하세요.')
+ loopLab.clear();S=pendingImport;pendingImport=null;store();closePanel();map();note(storageOK?'기록을 불러왔어요.':'기록을 불러왔어요. 종료 전에 저장 코드를 복사하세요.')
 }
 
 
@@ -136,13 +138,14 @@ function sparks(big=false){
 let view='map',run=null,domainFilter=0,query='';
 const wordmark=`<svg viewBox="0 0 107 19" class="word" aria-label="ORBIT"><g fill="#f8f8ff" fill-rule="evenodd"><path d="M3 0H17V2H20V17H17V19H3V17H0V2H3ZM6 4V15H14V4Z"/><path d="M24 0H41V2H44V10H41V13H44V19H38V15H36V12H30V19H24ZM30 4V8H38V4Z"/><path d="M48 0H65V2H68V8H65V11H68V17H65V19H48ZM54 4V8H62V4ZM54 11V15H62V11Z"/><path d="M72 0H84V4H81V15H84V19H72V15H75V4H72Z M88 0H107V5H101V19H94V5H88Z"/></g></svg>`;
 function header(){
- const tabs=[['map','탐사 지도','map'],['book','개념 도감','book'],['gym','훈련소','train'],['wrong','오답 노트','refresh']];
- $('#hud').innerHTML=`<div class="bar"><button class="brand" data-action="map" aria-label="ORBIT 탐사 지도">${sprite('rocket')}${wordmark}<span class="chip">CCA-F</span></button>
+ const tabs=[['loop','루프 실습','loop'],['map','탐사 지도','map'],['book','개념 도감','book'],['gym','훈련소','train'],['wrong','오답 노트','refresh']];
+ $('#hud').innerHTML=`<div class="bar"><button class="brand" data-action="loop" aria-label="ORBIT 루프 실습">${sprite('rocket')}${wordmark}<span class="chip">CCA-F</span></button>
  <nav aria-label="주요 메뉴">${tabs.map(([v,t,i])=>`<button data-action="${v}" class="${view===v?'on':''}" ${view===v?'aria-current="page"':''}>${icon(i,19)}${t}${v==='wrong'&&mistakes().length?`<b class="num">${mistakes().length}</b>`:''}</button>`).join('')}</nav>
  <div class="stats"><span class="xp">${sprite('star')}${xp().toLocaleString()} XP</span>${ico('sound',S.sound?'효과음 끄기':'효과음 켜기',S.sound?'audio':'mute')}${ico('help','게임 안내','help')}</div></div>`
 }
-function render(v,html){view=v;header();app.innerHTML=html;window.scrollTo(0,0);app.focus({preventScroll:true})}
+function render(v,html){loopLab.pause();view=v;header();app.innerHTML=html;window.scrollTo(0,0);app.focus({preventScroll:true})}
 function modal(name,body){
+ if(view==='loop')loopLab.pause(true);
  panel.innerHTML=`<div class="modalHeading between"><h2 id="panelTitle">${name}</h2>${ico('close','닫기','close')}</div><div class="modalBody">${body}</div>`;
  if(!panel.open){if(typeof panel.showModal==='function')panel.showModal();else panel.setAttribute('open','')}panel.scrollTop=0;
 }
@@ -360,7 +363,7 @@ function guideText(t){
  <div class="refs"><b>더 읽기</b>${[...g.refs.map(([a,b])=>refLink(a,b)),official()].join(' · ')}</div></div>`;
 }
 function guide(t){
- modal(`${t} ${md(subject(t).title)}`,guideText(t)+`<div class="actions">${run?.card?btn('close','문제로 돌아가기','primary'):btn('start:'+t,completed(t)?'다시 도전':'미션 도전','primary','play')}</div>`)
+ modal(`${t} ${md(subject(t).title)}`,guideText(t)+`<div class="actions">${view==='loop'?btn('close','실습으로 돌아가기','primary'):run?.card?btn('close','문제로 돌아가기','primary'):btn('start:'+t,completed(t)?'다시 도전':'미션 도전','primary','play')}</div>`)
 }
 function credits(){
  modal('학습 범위와 출처',`<div class="rules">
@@ -372,7 +375,10 @@ function credits(){
 }
 function help(){
  modal('탐사 안내',`<div class="rules"><div class="between helpActions"><span class="tag">오프라인 플레이</span>${btn('backup','진행 기록 옮기기','small','refresh')}</div><p>로그인 없이 플레이할 수 있습니다. 공식 참고 문서를 열 때만 인터넷 연결이 필요합니다.</p><p>행성 하나가 CCA-F 한 영역입니다. 행성을 선택한 뒤 <b class="yellow">탐사 시작</b>을 누르세요. 미션 목록에서 원하는 주제로 바로 이동할 수도 있습니다.</p>
- <h3>미션을 완료하는 방법</h3>
+ <h3>루프 실습</h3>
+ <p>+ 버튼으로 조회 도구, 결과 반환 경로, 최종 답변을 연결하세요. 실행 중 연결이 빠진 곳에서는 멈춥니다. 빈자리 수와 조회 방식을 바꾸고 실행 기록을 비교해 보세요. 모의 데이터를 사용하며 실제 API를 호출하지 않습니다.</p>
+ <p>정상 조회 후 승객에게 답을 보내면 1.1 실습을 완료합니다. 사례 연습을 마치면 미션 전체가 완료됩니다. 처음부터 조립 버튼은 실습 화면만 초기화합니다.</p>
+ <h3>다른 미션을 완료하는 방법</h3>
  <p>먼저 순서를 조립하거나 서로 맞는 항목을 연결하세요. 막히면 <b>개념 보기</b>에서 판단 기준을 확인하세요. 이어지는 사례 문제까지 모두 한 번씩 맞히면 미션을 완료합니다.</p>
  <p>처음 성공한 실습은 20 XP, 사례는 10 XP입니다. 틀린 문제는 라운드 끝에 다시 나오고, 정답을 맞히면 오답 노트에서 사라집니다. 한 번 얻은 XP와 완료 기록은 유지됩니다.</p>
  <p>사례 문제에서는 키보드 A~D 또는 1~4, 제출과 진행은 Enter를 쓸 수 있습니다. 짝 맞추기는 양쪽을 하나씩 누르세요. 연결을 바꾸려면 왼쪽을 다시 누르세요.</p>
@@ -433,7 +439,11 @@ function act(key){
   case 'map':case 'book':case 'gym':case 'wrong':closePanel();({map,book,gym,wrong})[kind]();break;
   case 'zone':if(i===S.d){missions(i);break}S.d=i;store();plot();$('.node.chosen').focus({preventScroll:true});break;
   case 'list':missions(i);break;
-  case 'start':start(par);break;
+  case 'loop':if(par)loopLab.handle(par);else loopLab.open();break;
+  case 'start':
+    if(par==='1.1' && (!cleared(par) || completed(par)))loopLab.open();
+    else start(par);
+    break;
   case 'sound':S.sound=!S.sound;store();header();beep('yes');note(S.sound?'효과음을 켰어요.':'효과음을 껐어요.');break;
   case 'help':help();break;
   case 'backup':backup();break;
@@ -442,7 +452,7 @@ function act(key){
   case 'copySave':copySave();break;
   case 'credits':credits();break;
   case 'resetAsk':modal('기록을 초기화할까요?',`<p>이 브라우저의 XP, 미션 진행도와 오답 기록이 모두 지워집니다. 이 작업은 되돌릴 수 없습니다.</p><div class="actions">${btn('close','취소')}${btn('reset','모두 초기화','danger')}</div>`);break;
-  case 'reset':S=empty();store();closePanel();map();break;
+  case 'reset':loopLab.clear();S=empty();store();closePanel();map();break;
   case 'close':closePanel();break;
   case 'next':if(run?.card?.show)nextCard();break;
   case 'again':openRun(run.initial,run.name,run.mode,run.t);break;
@@ -469,4 +479,4 @@ document.addEventListener('keydown',e=>{
 });
 panel.addEventListener('click',e=>{if(e.target===panel){let b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closePanel()}});
 $('#glints').innerHTML=arr(68).map(i=>`<i class="${i<14?'cross':''}" style="top:${Math.random()*85+7}%;left:${Math.random()*100}%;animation-delay:-${Math.random()*4}s;animation-duration:${Math.random()*3+2}s"></i>`).join('');
-map()
+loopLab.open()

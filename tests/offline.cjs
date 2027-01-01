@@ -141,3 +141,67 @@ console.log(JSON.stringify({target:path.basename(file),...result,networkCalls:co
   for(const invalid of ['zz','ORBIT1-ZGF0YQ==','ORBIT1-','ORBIT1-dW5kZWZpbmVk',code.slice(0,-4)])assert.throws(()=>evaluate("unpack('"+invalid+"')"))
   console.log('Progress code restored in isolated session. Malformed imports rejected.');
 }
+
+// Exercise the same public actions as the loop workbench, with storage disabled.
+function verifyLoop(){
+  assert.equal(view,'loop');
+  const click = key=>act('loop:'+key);
+  const screen = ()=>$('#labBody').innerHTML;
+  function steps(n){for(let i=0;i<n;i++)click('step')}
+  function history(){
+    click('trace');
+    const json = panel.innerHTML.match(/<pre>([^<]+)<\/pre>/)[1];
+    act('close');
+    return JSON.parse(json.replaceAll('&quot;','"'));
+  }
+  steps(2);
+  assert.match(screen(),/조회 요청이 멈췄어요/);
+  click('tool');
+  steps(1);
+  assert.match(screen(),/결과가 앱에 머물러 있어요/);
+  assert.equal(history().length,2);
+  click('result');
+  steps(5);
+  assert.match(screen(),/답변이 준비됐어요/);
+  assert.equal(xp(),0);
+  click('answer');
+  const dialog = history();
+  assert.equal(dialog.length,6);
+  for(const i of [1,3]){
+    assert.equal(dialog[i].role,'assistant');
+    assert.equal(dialog[i].content[0].type,'text');
+    const call = dialog[i].content[1];
+    assert.equal(call.type,'tool_use');
+    assert.equal(dialog[i+1].role,'user');
+    const result = dialog[i+1].content[0];
+    assert.equal(result.type,'tool_result');
+    assert.equal(result.tool_use_id,call.id);
+  }
+  assert.notEqual(dialog[1].content[1].id,dialog[3].content[1].id);
+  assert.match(dialog.at(-1).content[0].text,/10:30/);
+  assert.equal(xp(),20);
+  click('seat-0-2'); steps(5);
+  assert.equal(history().length,4);
+  assert.match(history().at(-1).content[0].text,/09:00/);
+  click('seat-0-0'); click('seat-1-1'); steps(8);
+  assert.match(history().at(-1).content[0].text,/편이 없어요/);
+  click('batch'); steps(5);
+  assert.equal(history()[1].content[1].name,'list_flights');
+  assert.equal(history().length,4);
+  assert.equal(xp(),20);
+  click('cases');
+  assert.ok(run.card.q.a && run.card.q.t==='1.1');
+  act('loop'); click('reset');
+  assert.match(screen(),/좌석 조회를 연결해 보세요/);
+  assert.equal(xp(),20);
+}
+launch(true)('('+verifyLoop.toString()+')()');
+launch(true)(`
+  for(const key of ['fault','answer','result','tool',...arr(5).map(()=>'step')])act('loop:'+key);
+  assert.match($('#labBody').innerHTML,/조회 실패를 알렸어요/);
+  act('loop:tool_result');
+  assert.match(panel.innerHTML,/is_error&quot;: true/);
+  assert.equal(xp(),0);
+`);
+assert.equal(count,0);
+console.log('Agent loop verified: missing connections, matched IDs, branching, tool errors, and one-time credit.');
