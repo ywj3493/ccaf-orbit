@@ -4,6 +4,8 @@
 
 ## 시작하기
 
+[브라우저에서 바로 플레이](https://ywj3493.github.io/ccaf-orbit/)하거나 아래 방법으로 오프라인에서 플레이할 수 있습니다.
+
 1. [ORBIT_CCA-F.html](./ORBIT_CCA-F.html)을 다운로드합니다. GitHub에서 파일을 열었다면 **Download raw file**을 누릅니다.
 2. 저장한 파일을 JavaScript가 실행되는 브라우저나 HTML 실행 앱에서 엽니다. 계정, 서버, API 키 없이 플레이할 수 있습니다. 외부 참고 문서를 열 때만 인터넷 연결이 필요합니다.
 3. 행성을 선택하고 **탐사 시작**을 누릅니다. 오답은 라운드 끝에서 다시 풀 수 있습니다. 판정 근거는 해설에서 확인합니다.
@@ -35,6 +37,14 @@ node tests/offline.cjs
 | `tests/offline.cjs` | Node.js에서 실행하는 회귀 테스트 |
 
 변경할 때는 소스를 편집한 뒤 빌드한 HTML도 함께 커밋하세요. 저장 코드는 문제의 순서를 기준으로 기록을 복원하므로 문항 순서나 구성을 바꿀 때는 기존 코드와의 호환성을 확인하세요.
+
+## GitHub Pages 배포
+
+저장소를 처음 설정할 때 **Settings → Pages → Build and deployment → Source**에서 **GitHub Actions**를 선택합니다.
+
+[`pages.yml`](./.github/workflows/pages.yml)은 `main`을 대상으로 한 풀 리퀘스트와 `main` 푸시에서 HTML이 소스와 일치하는지 확인하고, 배포할 `index.html`로 회귀 테스트를 실행합니다. 풀 리퀘스트에서는 검증만 진행합니다. `main`에 푸시하면 검증을 통과한 HTML 한 파일만 자동 배포합니다.
+
+수동으로 다시 배포하려면 **Actions → Verify and deploy ORBIT → Run workflow**에서 `main`을 선택합니다.
 
 ## 학습 자료와 출처
 
