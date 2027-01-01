@@ -1,0 +1,43 @@
+
+#orbit-read{padding:24px 0 52px;width:min(93%,790px);margin:auto;--t:#ffda64;line-height:1.65;color:#f5f7ff;font-size:16px}
+#orbit-read .or-banner{padding:20px;border-radius:16px;border:1px solid #4d5e95;background:linear-gradient(145deg,#222c59,#0e1431)}
+#orbit-read .or-id,#orbit-read .or-no,#orbit-read h2 span{color:var(--t);font-size:.91rem;font-weight:750;letter-spacing:.02em}
+#orbit-read .or-banner .or-id{font:700 1rem var(--mono);letter-spacing:.10em}
+#orbit-read h1{font-size:clamp(1.6rem,5vw,2rem);margin:10px 0}
+#orbit-read p{margin:8px 0}
+#orbit-read .or-caption{color:#c2caeb;font-size:.92rem}
+#orbit-read h2{font-size:1.16rem;margin:24px 5px 10px;line-height:1.5}
+#orbit-read h2 span,#orbit-read .or-no{font-family:var(--mono);margin-right:5px}
+#orbit-read details{margin:9px 0 0;padding:0;border:none}
+#orbit-read details>summary{margin:0;padding:11px 0;cursor:pointer;color:#edf0ff}
+#orbit-read details>summary::marker{color:var(--t)}
+#orbit-read details[open]>summary{color:var(--t)}
+#orbit-read details.or-topic{background:#111937f7;border-radius:12px;border:1px solid #3d4b78;padding:0 14px}
+#orbit-read .or-topic>summary{padding:14px 0}
+#orbit-read .or-topic[open]{padding-bottom:13px;border-color:var(--t)}
+#orbit-read details.or-concept{background:#202b51;padding:0 12px;margin:0;border-radius:9px}
+#orbit-read details.or-concept[open]{padding-bottom:8px}
+#orbit-read ul,#orbit-read ol{padding-left:21px;margin:6px 0}
+#orbit-read li{margin-bottom:9px}
+#orbit-read pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:13px;font-size:.89rem}
+#orbit-read .or-item{padding:18px 0 5px;border-top:1px solid #364169;margin-top:14px}
+#orbit-read label{cursor:pointer;touch-action:manipulation;background:#1e284a;border:1px solid #455584;border-radius:9px;margin:8px 0;padding:12px;font-weight:400}
+#orbit-read .or-pick{display:block}
+#orbit-read .or-opt{display:grid;grid-template-columns:18px 14px 1fr;gap:8px;align-items:start}
+#orbit-read .or-opt b{font-family:var(--mono);color:var(--t)}
+#orbit-read input{width:18px;height:18px;margin:4px 0 0;accent-color:var(--t)}
+#orbit-read .or-opt:has(input:checked){background:#273660;border-color:var(--t)}
+#orbit-read select{display:block;max-width:100%;width:100%;margin-top:7px;min-height:44px;font:inherit;font-size:16px;color:#f5f7ff;background:#101634;border:1px solid #596993;border-radius:8px;padding:8px}
+#orbit-read .or-answer>summary{color:#8ff9e6}
+#orbit-read .or-panel{padding:13px 14px;background:#102e40;border-radius:9px}
+#orbit-read .or-panel>p:last-child{margin-bottom:0}
+@supports selector(:has(input:checked)){
+#orbit-read .or-result{display:block;font-weight:700;margin-bottom:7px}
+#orbit-read .or-item:not(:has(input.or-key:not(:checked),input.or-decoy:checked,option.or-decoy:checked,option[value=""]:checked)) .or-result:after{content:"정답입니다!";color:#82f6d2}
+#orbit-read .or-item:has(input.or-key:not(:checked),input.or-decoy:checked,option.or-decoy:checked,option[value=""]:checked) .or-result:after{content:"선택한 답을 확인해 보세요.";color:#ffbac7}
+}
+#orbit-read .or-domain1{--t:#68daff}
+#orbit-read .or-domain2{--t:#ff9651}
+#orbit-read .or-domain3{--t:#d8a4ff}
+#orbit-read .or-domain4{--t:#58f0ba}
+#orbit-read .or-domain5{--t:#ff88b8}
